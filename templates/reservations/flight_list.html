@@ -1,0 +1,846 @@
+{% extends 'base.html' %}
+
+{% block title %}Available Flights — AirLine Reservation System{% endblock %}
+
+{% block extra_styles %}
+.flights-page { padding: 2.5rem 0 4rem; }
+
+.search-card {
+    background: linear-gradient(135deg, rgba(26,86,219,0.18) 0%, rgba(79,133,246,0.1) 100%);
+    border: 1px solid rgba(79,133,246,0.2);
+    border-radius: 20px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.search-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.02em;
+}
+
+.search-title span {
+    background: linear-gradient(135deg, var(--primary-light), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.form-control-custom {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #e8eaf0;
+    border-radius: 12px;
+    padding: 0.7rem 1rem;
+    font-size: 0.9rem;
+    width: 100%;
+    outline: none;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+}
+
+.form-control-custom:focus {
+    border-color: rgba(79,133,246,0.5);
+    background: rgba(79,133,246,0.08);
+    box-shadow: 0 0 0 3px rgba(79,133,246,0.12);
+    color: #fff;
+}
+
+.form-control-custom::placeholder { color: rgba(255,255,255,0.35); }
+
+.form-label-custom {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.55);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.4rem;
+    display: block;
+}
+
+.btn-search {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 0.72rem 1.8rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px rgba(26,86,219,0.35);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-search:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(26,86,219,0.5);
+}
+
+.results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+
+.results-count {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.5);
+}
+
+.results-count strong { color: var(--primary-light); }
+
+.flight-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.flight-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, var(--primary-light), var(--accent));
+    border-radius: 18px 0 0 18px;
+}
+
+.flight-card:hover {
+    background: rgba(79,133,246,0.07);
+    border-color: rgba(79,133,246,0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.2);
+}
+
+.flight-route {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.flight-city {
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.flight-city-sub {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.4);
+    margin-top: 0.1rem;
+}
+
+.flight-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    position: relative;
+}
+
+.flight-arrow-line {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(79,133,246,0.4), rgba(245,158,11,0.4), transparent);
+    margin: 0.3rem 0;
+}
+
+.flight-arrow-icon {
+    font-size: 1rem;
+    color: var(--accent);
+}
+
+.flight-duration-label {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.35);
+    text-align: center;
+}
+
+.flight-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+}
+
+.meta-chip {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.65);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.flight-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.flight-price {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.03em;
+}
+
+.flight-price small {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: rgba(255,255,255,0.4);
+    margin-left: 4px;
+}
+
+.btn-book {
+    background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+    color: #1a1a1a;
+    border: none;
+    border-radius: 12px;
+    padding: 0.6rem 1.5rem;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px rgba(245,158,11,0.3);
+}
+
+.btn-book:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(245,158,11,0.45);
+    color: #000;
+}
+
+.badge-status {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 50px;
+    text-transform: capitalize;
+}
+
+.badge-scheduled { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.25); }
+.badge-delayed    { background: rgba(245,158,11,0.12); color: #fcd34d; border: 1px solid rgba(245,158,11,0.2); }
+.badge-cancelled  { background: rgba(239,68,68,0.12);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: rgba(255,255,255,0.3);
+}
+
+.empty-state-icon { font-size: 3.5rem; margin-bottom: 1rem; display: block; opacity: 0.4; }
+.empty-state h3 { font-size: 1.2rem; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 0.5rem; }
+.empty-state p  { font-size: 0.9rem; }
+
+.section-label {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.7);
+    cursor: pointer;
+}
+
+/* ---- Flatpickr dark theme overrides ---- */
+.flatpickr-calendar {
+    background: #0f1c35 !important;
+    border: 1px solid rgba(79,133,246,0.3) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6) !important;
+    font-family: 'Inter', sans-serif !important;
+}
+.flatpickr-months, .flatpickr-weekdays { background: transparent !important; }
+.flatpickr-month { color: #fff !important; fill: #fff !important; }
+.flatpickr-current-month .flatpickr-monthDropdown-months { color: #fff !important; background: transparent !important; }
+.flatpickr-current-month input.cur-year { color: #fff !important; }
+.flatpickr-weekday { color: rgba(255,255,255,0.4) !important; }
+.flatpickr-day {
+    color: rgba(255,255,255,0.25) !important;
+    border-radius: 10px !important;
+    cursor: not-allowed !important;
+}
+.flatpickr-day.available-date {
+    color: #fff !important;
+    background: rgba(16,185,129,0.15) !important;
+    border: 1px solid rgba(16,185,129,0.4) !important;
+    cursor: pointer !important;
+    font-weight: 600 !important;
+}
+.flatpickr-day.available-date:hover {
+    background: rgba(16,185,129,0.35) !important;
+    border-color: rgba(16,185,129,0.7) !important;
+}
+.flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange {
+    background: var(--primary) !important;
+    border-color: var(--primary-light) !important;
+    color: #fff !important;
+    cursor: pointer !important;
+}
+.flatpickr-day.today:not(.selected) { border-color: rgba(79,133,246,0.4) !important; color: var(--primary-light) !important; }
+.flatpickr-day.flatpickr-disabled { opacity: 0.2 !important; }
+prev .flatpickr-prev-month, .flatpickr-next-month { color: rgba(255,255,255,0.5) !important; fill: rgba(255,255,255,0.5) !important; }
+.numInputWrapper span { border-color: rgba(255,255,255,0.1) !important; }
+.numInputWrapper span:after { border-color: rgba(255,255,255,0.4) !important; }
+.date-hint {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.35);
+    margin-top: 0.35rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.date-hint .hint-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(16,185,129,0.6);
+    display: inline-block; flex-shrink: 0;
+}
+.cal-plane {
+    position: absolute;
+    bottom: -1px;
+    right: 2px;
+    font-size: 0.55rem;
+    color: rgba(16,185,129,0.9);
+}
+{% endblock %}
+
+{% block content %}
+<div class="flights-page">
+  <div class="container">
+
+    <!-- Search Card -->
+    <div class="search-card">
+      <div class="search-title">✈ Search <span>Available Flights</span></div>
+      <form method="get" action="{% url 'reservations:flight_list' %}">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label-custom" for="id_origin">From</label>
+            {{ form.origin }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-custom" for="id_destination">To</label>
+            {{ form.destination }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-custom" for="dateDisplay">Departure Date</label>
+            <!-- Flatpickr uses a visible text input; hidden input carries the value for form submission -->
+            <input id="dateDisplay" class="form-control-custom" type="text"
+                   placeholder="Select a date" readonly style="cursor:pointer">
+            <input type="hidden" name="date" id="id_date"
+                   value="{{ form.date.value|default:'' }}">
+            <div class="date-hint" id="dateHint" style="display:none">
+              <span class="hint-dot"></span>
+              <span id="dateHintText">Green dates have available flights</span>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <button type="submit" class="btn-search">
+              <i class="bi bi-search"></i> Search Flights
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Results Header -->
+    <div class="results-header">
+      <div class="section-label">
+        <i class="bi bi-airplane" style="color:var(--primary-light)"></i>
+        {% if search_performed %}Search Results{% else %}All Available Flights{% endif %}
+      </div>
+      <div class="results-count">
+        <strong>{{ flights|length }}</strong> flight{{ flights|length|pluralize }} found
+      </div>
+    </div>
+
+    <!-- Flight Cards -->
+    {% if flights %}
+      {% for flight in flights %}
+      <div class="flight-card">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span style="font-size:0.8rem;font-weight:700;color:rgba(255,255,255,0.35);letter-spacing:0.05em;">{{ flight.airline }}</span>
+          <div class="d-flex align-items-center gap-2">
+            <span style="font-family:monospace;font-size:0.82rem;color:var(--primary-light)">{{ flight.flight_number }}</span>
+            <span class="badge-status badge-{{ flight.status }}">{{ flight.get_status_display }}</span>
+          </div>
+        </div>
+
+        <div class="flight-route">
+          <div>
+            <div class="flight-city">{{ flight.origin }}</div>
+            <div class="flight-city-sub"><span style="color:rgba(255,255,255,0.6)">Depart:</span> {{ flight.departure_time|date:"d M Y, g:i A" }}</div>
+          </div>
+          <div class="flight-arrow">
+            <div class="flight-arrow-line"></div>
+            <i class="bi bi-airplane flight-arrow-icon"></i>
+            <div class="flight-arrow-line"></div>
+            <div class="flight-duration-label">Duration: {{ flight.duration_display }}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="flight-city">{{ flight.destination }}</div>
+            <div class="flight-city-sub"><span style="color:rgba(255,255,255,0.6)">Arrive:</span> {{ flight.arrival_time|date:"d M Y, g:i A" }}</div>
+          </div>
+        </div>
+
+        <div class="flight-meta">
+          <div class="meta-chip"><i class="bi bi-person-fill"></i> {{ flight.seats_available }} seats left</div>
+          <div class="meta-chip"><i class="bi bi-geo-alt"></i> {% if flight.distance_km %}{{ flight.distance_km }} km{% else %}N/A{% endif %}</div>
+          <div class="meta-chip"><i class="bi bi-clock-history"></i> {{ flight.duration_display }}</div>
+          {% if flight.review_count > 0 %}
+            <div class="meta-chip" style="color:#fcd34d; border-color:rgba(245,158,11,0.3); background:rgba(245,158,11,0.05);">
+              <i class="bi bi-star-fill"></i> {{ flight.average_rating }} ({{ flight.review_count }} review{{ flight.review_count|pluralize }})
+            </div>
+          {% else %}
+            <div class="meta-chip" style="color:rgba(255,255,255,0.4);">
+              <i class="bi bi-star"></i> No reviews yet
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="flight-bottom">
+          <div>
+            <div class="flight-price">&#8377;{{ flight.price }}<small>/ person (economy)</small></div>
+          </div>
+          {% if user.is_authenticated %}
+            {% if flight.id %}
+            <a href="{% url 'reservations:book_flight' flight.id %}" class="btn-book">
+              Book Now <i class="bi bi-arrow-right"></i>
+            </a>
+            {% else %}
+            <form action="{% url 'reservations:create_mock_flight' %}" method="post" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="airline" value="{{ flight.airline }}">
+              <input type="hidden" name="origin" value="{{ flight.origin }}">
+              <input type="hidden" name="destination" value="{{ flight.destination }}">
+              <input type="hidden" name="departure_time" value="{{ flight.departure_time|date:'c' }}">
+              <input type="hidden" name="arrival_time" value="{{ flight.arrival_time|date:'c' }}">
+              <input type="hidden" name="price" value="{{ flight.price }}">
+              <button type="submit" class="btn-book" style="border:none">
+                Book Now <i class="bi bi-arrow-right"></i>
+              </button>
+            </form>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'accounts:login' %}?next={% url 'reservations:book_flight' flight.id %}" class="btn-book">
+              <i class="bi bi-lock-fill"></i> Login to Book
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-state-icon">✈</span>
+        <h3>No flights found</h3>
+        <p>Try adjusting your search or check back later for new routes.</p>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<!-- City Suggestions Datalist (native browser autocomplete) -->
+<datalist id="city-suggestions">
+  <!-- Indian Cities -->
+  <option value="Ahmedabad"></option>
+  <option value="Amritsar"></option>
+  <option value="Aurangabad"></option>
+  <option value="Bangalore"></option>
+  <option value="Bhopal"></option>
+  <option value="Bhubaneswar"></option>
+  <option value="Chandigarh"></option>
+  <option value="Chennai"></option>
+  <option value="Coimbatore"></option>
+  <option value="Delhi"></option>
+  <option value="Dehradun"></option>
+  <option value="Goa"></option>
+  <option value="Guwahati"></option>
+  <option value="Hyderabad"></option>
+  <option value="Indore"></option>
+  <option value="Jaipur"></option>
+  <option value="Jammu"></option>
+  <option value="Jodhpur"></option>
+  <option value="Kannur"></option>
+  <option value="Kochi"></option>
+  <option value="Kolkata"></option>
+  <option value="Kozhikode"></option>
+  <option value="Leh"></option>
+  <option value="Lucknow"></option>
+  <option value="Madurai"></option>
+  <option value="Mangalore"></option>
+  <option value="Mumbai"></option>
+  <option value="Nagpur"></option>
+  <option value="Patna"></option>
+  <option value="Port Blair"></option>
+  <option value="Pune"></option>
+  <option value="Raipur"></option>
+  <option value="Rajkot"></option>
+  <option value="Ranchi"></option>
+  <option value="Shimla"></option>
+  <option value="Srinagar"></option>
+  <option value="Surat"></option>
+  <option value="Thiruvananthapuram"></option>
+  <option value="Tiruchirappalli"></option>
+  <option value="Udaipur"></option>
+  <option value="Vadodara"></option>
+  <option value="Varanasi"></option>
+  <option value="Vijayawada"></option>
+  <option value="Visakhapatnam"></option>
+  <!-- International - Asia -->
+  <option value="Abu Dhabi"></option>
+  <option value="Bangkok"></option>
+  <option value="Bali"></option>
+  <option value="Beijing"></option>
+  <option value="Colombo"></option>
+  <option value="Dhaka"></option>
+  <option value="Doha"></option>
+  <option value="Dubai"></option>
+  <option value="Hong Kong"></option>
+  <option value="Islamabad"></option>
+  <option value="Jakarta"></option>
+  <option value="Karachi"></option>
+  <option value="Kathmandu"></option>
+  <option value="Kuala Lumpur"></option>
+  <option value="Kuwait City"></option>
+  <option value="Male"></option>
+  <option value="Manila"></option>
+  <option value="Muscat"></option>
+  <option value="Riyadh"></option>
+  <option value="Seoul"></option>
+  <option value="Shanghai"></option>
+  <option value="Singapore"></option>
+  <option value="Taipei"></option>
+  <option value="Tehran"></option>
+  <option value="Tokyo"></option>
+  <!-- International - Europe -->
+  <option value="Amsterdam"></option>
+  <option value="Barcelona"></option>
+  <option value="Berlin"></option>
+  <option value="Frankfurt"></option>
+  <option value="Istanbul"></option>
+  <option value="London"></option>
+  <option value="Madrid"></option>
+  <option value="Milan"></option>
+  <option value="Moscow"></option>
+  <option value="Paris"></option>
+  <option value="Rome"></option>
+  <option value="Vienna"></option>
+  <option value="Zurich"></option>
+  <!-- International - Americas -->
+  <option value="Chicago"></option>
+  <option value="Houston"></option>
+  <option value="Los Angeles"></option>
+  <option value="Miami"></option>
+  <option value="New York"></option>
+  <option value="San Francisco"></option>
+  <option value="Toronto"></option>
+  <option value="Vancouver"></option>
+  <!-- International - Africa & Oceania -->
+  <option value="Cape Town"></option>
+  <option value="Johannesburg"></option>
+  <option value="Nairobi"></option>
+  <option value="Melbourne"></option>
+  <option value="Sydney"></option>
+</datalist>
+
+{% block extra_scripts %}
+<script>
+// Enhanced live autocomplete with custom styled dropdown
+(function () {
+  const CITIES = [
+    // Indian Cities
+    "Ahmedabad","Amritsar","Aurangabad","Bangalore","Bhopal","Bhubaneswar",
+    "Chandigarh","Chennai","Coimbatore","Delhi","Dehradun","Goa","Guwahati",
+    "Hyderabad","Indore","Jaipur","Jammu","Jodhpur","Kannur","Kochi","Kolkata",
+    "Kozhikode","Leh","Lucknow","Madurai","Mangalore","Mumbai","Nagpur","Patna",
+    "Port Blair","Pune","Raipur","Rajkot","Ranchi","Shimla","Srinagar","Surat",
+    "Thiruvananthapuram","Tiruchirappalli","Udaipur","Vadodara","Varanasi",
+    "Vijayawada","Visakhapatnam",
+    // Asia
+    "Abu Dhabi","Bangkok","Bali","Beijing","Colombo","Dhaka","Doha","Dubai",
+    "Hong Kong","Islamabad","Jakarta","Karachi","Kathmandu","Kuala Lumpur",
+    "Kuwait City","Male","Manila","Muscat","Riyadh","Seoul","Shanghai",
+    "Singapore","Taipei","Tehran","Tokyo",
+    // Europe
+    "Amsterdam","Barcelona","Berlin","Frankfurt","Istanbul","London","Madrid",
+    "Milan","Moscow","Paris","Rome","Vienna","Zurich",
+    // Americas
+    "Chicago","Houston","Los Angeles","Miami","New York","San Francisco",
+    "Toronto","Vancouver",
+    // Africa & Oceania
+    "Cape Town","Johannesburg","Nairobi","Melbourne","Sydney"
+  ];
+
+  function buildDropdown(input) {
+    const wrap = input.parentElement;
+    wrap.style.position = 'relative';
+
+    const box = document.createElement('div');
+    box.className = 'city-dropdown';
+    box.style.cssText = `
+      display:none; position:absolute; z-index:9999; top:calc(100% + 4px); left:0; right:0;
+      background:#131c30; border:1px solid rgba(79,133,246,0.35); border-radius:12px;
+      max-height:240px; overflow-y:auto; box-shadow:0 12px 32px rgba(0,0,0,0.5);
+    `;
+    wrap.appendChild(box);
+
+    // Style scrollbar
+    const style = document.createElement('style');
+    style.textContent = `
+      .city-dropdown::-webkit-scrollbar{width:4px}
+      .city-dropdown::-webkit-scrollbar-track{background:transparent}
+      .city-dropdown::-webkit-scrollbar-thumb{background:rgba(79,133,246,0.4);border-radius:2px}
+      .city-item{padding:0.55rem 1rem;cursor:pointer;font-size:0.88rem;color:rgba(255,255,255,0.8);
+        display:flex;align-items:center;gap:8px;transition:background 0.15s}
+      .city-item:hover,.city-item.active{background:rgba(79,133,246,0.18);color:#fff}
+      .city-item .ci-flag{font-size:0.75rem;color:rgba(79,133,246,0.7);font-weight:600;
+        background:rgba(79,133,246,0.12);padding:1px 6px;border-radius:4px}
+    `;
+    document.head.appendChild(style);
+
+    const INDIAN = new Set([
+      "Ahmedabad","Amritsar","Aurangabad","Bangalore","Bhopal","Bhubaneswar",
+      "Chandigarh","Chennai","Coimbatore","Delhi","Dehradun","Goa","Guwahati",
+      "Hyderabad","Indore","Jaipur","Jammu","Jodhpur","Kannur","Kochi","Kolkata",
+      "Kozhikode","Leh","Lucknow","Madurai","Mangalore","Mumbai","Nagpur","Patna",
+      "Port Blair","Pune","Raipur","Rajkot","Ranchi","Shimla","Srinagar","Surat",
+      "Thiruvananthapuram","Tiruchirappalli","Udaipur","Vadodara","Varanasi",
+      "Vijayawada","Visakhapatnam"
+    ]);
+
+    let activeIdx = -1;
+
+    function showSuggestions(val) {
+      const q = val.trim().toLowerCase();
+      box.innerHTML = '';
+      activeIdx = -1;
+      if (!q) { box.style.display = 'none'; return; }
+
+      const matches = CITIES.filter(c => c.toLowerCase().startsWith(q))
+        .concat(CITIES.filter(c => !c.toLowerCase().startsWith(q) && c.toLowerCase().includes(q)))
+        .slice(0, 10);
+
+      if (!matches.length) { box.style.display = 'none'; return; }
+
+      matches.forEach((city, idx) => {
+        const item = document.createElement('div');
+        item.className = 'city-item';
+        const flag = INDIAN.has(city) ? 'IN' : 'INTL';
+        item.innerHTML = `<span class="ci-flag">${flag}</span>${city}`;
+        item.addEventListener('mousedown', e => {
+          e.preventDefault();
+          input.value = city;
+          box.style.display = 'none';
+        });
+        box.appendChild(item);
+      });
+      box.style.display = 'block';
+    }
+
+    input.addEventListener('input', () => showSuggestions(input.value));
+    input.addEventListener('focus', () => { if (input.value) showSuggestions(input.value); });
+
+    input.addEventListener('keydown', e => {
+      const items = box.querySelectorAll('.city-item');
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIdx = Math.min(activeIdx + 1, items.length - 1);
+        items.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+        if (items[activeIdx]) items[activeIdx].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIdx = Math.max(activeIdx - 1, 0);
+        items.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+      } else if (e.key === 'Enter' && activeIdx >= 0) {
+        e.preventDefault();
+        input.value = items[activeIdx].textContent.replace(/^(IN|INTL)/, '').trim();
+        box.style.display = 'none';
+      } else if (e.key === 'Escape') {
+        box.style.display = 'none';
+      }
+    });
+
+    document.addEventListener('click', e => {
+      if (!wrap.contains(e.target)) box.style.display = 'none';
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    buildDropdown(document.getElementById('id_origin'));
+    buildDropdown(document.getElementById('id_destination'));
+  });
+})();
+
+// ─── Flatpickr calendar with available-date highlighting ───
+(function () {
+  const API_URL = '/reservations/flights/available-dates/';
+  const originInput = document.getElementById('id_origin');
+  const destInput   = document.getElementById('id_destination');
+  const hiddenDate  = document.getElementById('id_date');
+  const dateHint    = document.getElementById('dateHint');
+  const hintText    = document.getElementById('dateHintText');
+
+  let availableDates = [];  // ['2026-03-18', '2026-03-19', ...]
+  let debounceTimer  = null;
+
+  // Initialize Flatpickr on the visible display input
+  const fp = flatpickr('#dateDisplay', {
+    minDate: 'today',
+    dateFormat: 'd/m/Y',    // display format
+    disableMobile: true,
+    // Only allow clicking on available dates
+    enable: [
+      function (date) {
+        if (!availableDates.length) return true; // before first fetch, allow all
+        const iso = date.toISOString().slice(0, 10);
+        return availableDates.includes(iso);
+      }
+    ],
+    onReady: function (_, __, fp) {
+      // Re-colour days whenever calendar renders
+      fp.calendarContainer && styleDays(fp);
+    },
+    onMonthChange: function (_, __, fp) { styleDays(fp); },
+    onChange: function (selectedDates, dateStr, fp) {
+      if (selectedDates.length) {
+        // Write YYYY-MM-DD to hidden input
+        const d = selectedDates[0];
+        const iso = d.getFullYear() + '-' +
+          String(d.getMonth() + 1).padStart(2, '0') + '-' +
+          String(d.getDate()).padStart(2, '0');
+        hiddenDate.value = iso;
+      } else {
+        hiddenDate.value = '';
+      }
+      styleDays(fp);
+    },
+    onDayCreate: function (dObj, dStr, fp, dayElem) {
+      const iso = dayElem.dateObj.toISOString().slice(0, 10);
+      dayElem.style.position = 'relative'; // ensure icon positioned correctly
+      if (availableDates.includes(iso)) {
+        dayElem.classList.add('available-date');
+        dayElem.innerHTML += '<span class="cal-plane">✈</span>';
+      }
+    },
+  });
+
+  // Restore previously selected date on page load (e.g. after form submit)
+  const existingDate = hiddenDate.value;
+  if (existingDate) {
+    fp.setDate(existingDate, true, 'Y-m-d');
+  }
+
+  function styleDays(fpInstance) {
+    if (!fpInstance.calendarContainer) return;
+    fpInstance.calendarContainer.querySelectorAll('.flatpickr-day').forEach(el => {
+      if (!el.dateObj) return;
+      const iso = el.dateObj.toISOString().slice(0, 10);
+      el.classList.toggle('available-date', availableDates.includes(iso));
+    });
+  }
+
+  function fetchDates() {
+    const origin = originInput.value.trim();
+    const dest   = destInput.value.trim();
+
+    const params = new URLSearchParams();
+    if (origin) params.set('origin', origin);
+    if (dest)   params.set('destination', dest);
+
+    fetch(API_URL + '?' + params.toString())
+      .then(r => r.json())
+      .then(data => {
+        availableDates = data.dates || [];
+
+        // Rebuild enable list
+        fp.set('enable', [
+          function (date) {
+            if (!availableDates.length) return false;
+            const iso = date.toISOString().slice(0, 10);
+            return availableDates.includes(iso);
+          }
+        ]);
+
+        // Clear selected date if it's no longer available
+        if (hiddenDate.value && !availableDates.includes(hiddenDate.value)) {
+          fp.clear();
+          hiddenDate.value = '';
+        }
+
+        // Show hint
+        if (availableDates.length) {
+          hintText.textContent = availableDates.length + ' dates with available flights';
+          dateHint.style.display = 'flex';
+        } else if (origin || dest) {
+          hintText.textContent = 'No flights found for this route';
+          dateHint.style.display = 'flex';
+          dateHint.querySelector('.hint-dot').style.background = 'rgba(239,68,68,0.6)';
+        } else {
+          dateHint.style.display = 'none';
+        }
+
+        // Refresh calendar styling
+        styleDays(fp);
+        fp.redraw && fp.redraw();
+      })
+      .catch(() => { availableDates = []; });
+  }
+
+  function triggerFetch() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(fetchDates, 400);
+  }
+
+  // Also hook city autocomplete selection (mousedown fires before blur)
+  function watchInput(el) {
+    el.addEventListener('input', triggerFetch);
+    el.addEventListener('change', triggerFetch);
+    // Detect when autocomplete dropdown item is clicked (value set via mousedown)
+    const observer = new MutationObserver(() => triggerFetch());
+    // As a simpler fallback, poll for value change
+    let lastVal = el.value;
+    setInterval(() => {
+      if (el.value !== lastVal) {
+        lastVal = el.value;
+        triggerFetch();
+      }
+    }, 300);
+  }
+
+  watchInput(originInput);
+  watchInput(destInput);
+
+  // Initial fetch on page load (shows all available dates)
+  fetchDates();
+})();
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+
+{% block title %}Home — AirLine Reservation System{% endblock %}
+
+{% block extra_styles %}
+.hero {
+    min-height: calc(100vh - 130px);
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 30% 50%, rgba(26,86,219,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 20%, rgba(245,158,11,0.1) 0%, transparent 50%),
+                var(--dark-bg);
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231a56db' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(26,86,219,0.15);
+    border: 1px solid rgba(26,86,219,0.35);
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #93b4ff;
+    letter-spacing: 0.04em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease;
+}
+
+.hero-title {
+    font-size: clamp(2.5rem, 6vw, 4.2rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    animation: fadeUp 0.7s ease 0.1s both;
+}
+
+.hero-title .gradient-text {
+    background: linear-gradient(135deg, #fff 0%, var(--primary-light) 55%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-subtitle {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.6);
+    max-width: 500px;
+    line-height: 1.7;
+    animation: fadeUp 0.7s ease 0.2s both;
+}
+
+.hero-actions {
+    animation: fadeUp 0.7s ease 0.3s both;
+}
+
+.btn-hero-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    border: none;
+    padding: 0.85rem 2rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+    box-shadow: 0 8px 24px rgba(26,86,219,0.4);
+}
+
+.btn-hero-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(26,86,219,0.55);
+    color: white;
+}
+
+.btn-hero-secondary {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.85);
+    padding: 0.85rem 2rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+}
+
+.btn-hero-secondary:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.3);
+    color: white;
+}
+
+/* Stats */
+.stat-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.25s ease;
+    animation: fadeUp 0.7s ease 0.4s both;
+}
+
+.stat-card:hover {
+    background: rgba(255,255,255,0.09);
+    transform: translateY(-3px);
+}
+
+.stat-num {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary-light), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.stat-label {
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.5);
+    margin-top: 0.25rem;
+    font-weight: 500;
+}
+
+/* Features */
+.features-section {
+    padding: 5rem 0;
+    background: rgba(255,255,255,0.02);
+    border-top: 1px solid var(--glass-border);
+}
+
+.feature-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 2rem;
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.feature-card:hover {
+    background: rgba(79,133,246,0.08);
+    border-color: rgba(79,133,246,0.25);
+    transform: translateY(-4px);
+}
+
+.feature-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1.25rem;
+    background: linear-gradient(135deg, rgba(26,86,219,0.2), rgba(79,133,246,0.15));
+    border: 1px solid rgba(79,133,246,0.2);
+}
+
+.feature-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: #e8eaf0;
+}
+
+.feature-desc {
+    font-size: 0.875rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.65;
+}
+
+/* Plane decoration */
+.plane-decoration {
+    position: absolute;
+    right: -5%;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18rem;
+    opacity: 0.03;
+    user-select: none;
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(-50%) rotate(-10deg); }
+    50%       { transform: translateY(-53%) rotate(-8deg); }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="plane-decoration">✈</div>
+    <div class="container position-relative">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <div class="hero-badge">
+                    <span style="width:8px;height:8px;background:#10b981;border-radius:50%;display:inline-block;animation:pulse 2s infinite;"></span>
+                    ✈ Live Reservations Available
+                </div>
+
+                <h1 class="hero-title">
+                    Fly to Your<br>
+                    <span class="gradient-text">Dream Destination</span>
+                </h1>
+
+                <p class="hero-subtitle mt-3">
+                    Book flights, manage reservations, and travel with confidence. Your journey starts here with our seamless airline reservation platform.
+                </p>
+
+                <div class="hero-actions d-flex flex-wrap gap-3 mt-4 mb-5">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'accounts:dashboard' %}" class="btn-hero-primary">
+                            <i class="bi bi-speedometer2"></i> Go to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts:register' %}" class="btn-hero-primary">
+                            <i class="bi bi-person-plus"></i> Get Started Free
+                        </a>
+                        <a href="{% url 'accounts:login' %}" class="btn-hero-secondary">
+                            <i class="bi bi-box-arrow-in-right"></i> Sign In
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- Stats -->
+                <div class="row g-3">
+                    <div class="col-4"><div class="stat-card"><div class="stat-num">500+</div><div class="stat-label">Destinations</div></div></div>
+                    <div class="col-4"><div class="stat-card"><div class="stat-num">50K+</div><div class="stat-label">Happy Travellers</div></div></div>
+                    <div class="col-4"><div class="stat-card"><div class="stat-num">99%</div><div class="stat-label">On-Time Rate</div></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 style="font-size:2rem;font-weight:800;letter-spacing:-0.02em;">
+                Why Choose <span style="background:linear-gradient(135deg,var(--primary-light),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">AirLine?</span>
+            </h2>
+            <p style="color:rgba(255,255,255,0.5);max-width:500px;margin:0.75rem auto 0;">
+                Everything you need for a seamless travel experience, in one place.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card">
+                    <div class="feature-icon">🔐</div>
+                    <div class="feature-title">Secure Accounts</div>
+                    <div class="feature-desc">Your data is protected with industry-standard security, encrypted sessions and password hashing.</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-title">Instant Booking</div>
+                    <div class="feature-desc">Book your flights in seconds. Receive instant confirmation with a unique booking reference.</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <div class="feature-title">Global Routes</div>
+                    <div class="feature-desc">Access hundreds of destinations worldwide with flexible flight options and competitive pricing.</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card">
+                    <div class="feature-icon">📋</div>
+                    <div class="feature-title">Easy Management</div>
+                    <div class="feature-desc">View, modify, or cancel bookings effortlessly from your personal dashboard at any time.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+</style>
+{% endblock %}

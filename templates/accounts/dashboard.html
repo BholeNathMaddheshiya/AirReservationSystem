@@ -1,0 +1,417 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard — AirLine Reservation System{% endblock %}
+
+{% block extra_styles %}
+.dashboard-page {
+    padding: 2.5rem 0 4rem;
+}
+
+.welcome-banner {
+    background: linear-gradient(135deg, rgba(26,86,219,0.2) 0%, rgba(79,133,246,0.12) 50%, rgba(245,158,11,0.1) 100%);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.welcome-banner::before {
+    content: '✈';
+    position: absolute;
+    right: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 5rem;
+    opacity: 0.07;
+}
+
+.welcome-greeting {
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.welcome-greeting span {
+    background: linear-gradient(135deg, var(--primary-light), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.welcome-sub { color: rgba(255,255,255,0.55); font-size: 0.9rem; margin-top: 0.3rem; }
+
+.stat-pill {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.25s ease;
+}
+
+.stat-pill:hover {
+    background: rgba(79,133,246,0.1);
+    border-color: rgba(79,133,246,0.25);
+    transform: translateY(-2px);
+}
+
+.stat-pill-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.stat-pill-val { font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
+.stat-pill-label { font-size: 0.75rem; color: rgba(255,255,255,0.45); margin-top: 0.1rem; font-weight: 500; }
+
+.section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.card-glass {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.profile-card { padding: 1.5rem; }
+
+.profile-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: white;
+    box-shadow: 0 8px 20px rgba(26,86,219,0.35);
+    margin-bottom: 1rem;
+}
+
+.profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.profile-field:last-child { border-bottom: none; }
+.profile-field-label { font-size: 0.73rem; color: rgba(255,255,255,0.4); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.profile-field-value { font-size: 0.9rem; color: rgba(255,255,255,0.85); font-weight: 500; }
+.profile-field-value.empty { color: rgba(255,255,255,0.25); font-style: italic; }
+
+.booking-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: background 0.2s;
+}
+
+.booking-row:last-child { border-bottom: none; }
+.booking-row:hover { background: rgba(255,255,255,0.03); }
+
+.booking-ref {
+    font-family: monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--primary-light);
+    background: rgba(79,133,246,0.1);
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+}
+
+.booking-route {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.85);
+}
+
+.booking-date { font-size: 0.76rem; color: rgba(255,255,255,0.4); }
+
+.badge-status {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 50px;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.badge-confirmed { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.25); }
+.badge-cancelled  { background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+.badge-pending    { background: rgba(245,158,11,0.12); color: #fcd34d; border: 1px solid rgba(245,158,11,0.2); }
+
+.btn-edit-profile {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(79,133,246,0.12);
+    border: 1px solid rgba(79,133,246,0.25);
+    color: var(--primary-light);
+    padding: 0.5rem 1.1rem;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    margin-top: 1rem;
+}
+
+.btn-edit-profile:hover {
+    background: rgba(79,133,246,0.2);
+    color: white;
+}
+
+.empty-state {
+    padding: 2.5rem;
+    text-align: center;
+    color: rgba(255,255,255,0.3);
+}
+
+.empty-state i { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+
+.book-cta {
+    background: linear-gradient(135deg, rgba(245,158,11,0.18) 0%, rgba(245,158,11,0.07) 100%);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 18px;
+    padding: 1.4rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.book-cta-text { font-size: 1rem; font-weight: 700; color: rgba(255,255,255,0.9); }
+.book-cta-sub  { font-size: 0.82rem; color: rgba(255,255,255,0.5); margin-top: 0.2rem; }
+
+.btn-book-now {
+    background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+    color: #1a1a1a;
+    border: none;
+    border-radius: 12px;
+    padding: 0.65rem 1.5rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px rgba(245,158,11,0.35);
+    white-space: nowrap;
+}
+
+.btn-book-now:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(245,158,11,0.5);
+    color: #000;
+}
+
+.btn-my-bookings {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(79,133,246,0.12);
+    border: 1px solid rgba(79,133,246,0.25);
+    color: var(--primary-light);
+    padding: 0.5rem 1.1rem;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.btn-my-bookings:hover {
+    background: rgba(79,133,246,0.22);
+    color: white;
+}
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container">
+
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <div class="welcome-greeting">
+                Welcome back, <span>{{ user.first_name|default:user.username }}</span> 👋
+            </div>
+            <div class="welcome-sub">
+                <i class="bi bi-calendar3 me-1"></i>
+                Member since {{ user.date_joined|date:"F Y" }} &nbsp;·&nbsp;
+                <i class="bi bi-envelope me-1"></i>{{ user.email }}
+            </div>
+        </div>
+
+        <!-- Book a Flight CTA -->
+        <div class="book-cta">
+            <div>
+                <div class="book-cta-text">✈ Ready to fly somewhere new?</div>
+                <div class="book-cta-sub">Browse hundreds of routes and book your next adventure instantly.</div>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'reservations:my_bookings' %}" class="btn-my-bookings">
+                    <i class="bi bi-ticket-perforated"></i> My Bookings
+                </a>
+                <a href="{% url 'reservations:flight_list' %}" class="btn-book-now">
+                    <i class="bi bi-airplane-fill"></i> Book a Flight
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Pills -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-pill">
+                    <div class="stat-pill-icon" style="background:rgba(26,86,219,0.2);">🎫</div>
+                    <div>
+                        <div class="stat-pill-val">{{ total_bookings }}</div>
+                        <div class="stat-pill-label">Total Bookings</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-pill">
+                    <div class="stat-pill-icon" style="background:rgba(16,185,129,0.2);">✅</div>
+                    <div>
+                        <div class="stat-pill-val">{{ confirmed_bookings }}</div>
+                        <div class="stat-pill-label">Confirmed Flights</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-pill">
+                    <div class="stat-pill-icon" style="background:rgba(245,158,11,0.2);">🌍</div>
+                    <div>
+                        <div class="stat-pill-val">{{ international_bookings }}</div>
+                        <div class="stat-pill-label">International Flights</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Recent Bookings -->
+            <div class="col-lg-7">
+                <div class="section-title">
+                    <i class="bi bi-ticket-perforated" style="color:var(--primary-light)"></i>
+                    Recent Bookings
+                </div>
+                <div class="card-glass">
+                    {% if recent_bookings %}
+                        {% for booking in recent_bookings %}
+                        <div class="booking-row">
+                            <div class="booking-ref">{{ booking.booking_reference }}</div>
+                            <div class="flex-grow-1">
+                                <div class="booking-route">
+                                    {{ booking.flight.origin }} <i class="bi bi-arrow-right" style="font-size:0.75rem;color:rgba(255,255,255,0.4)"></i> {{ booking.flight.destination }}
+                                </div>
+                                <div class="booking-date">
+                                    <i class="bi bi-calendar3 me-1"></i>{{ booking.booking_date|date:"d M Y" }}
+                                    &nbsp;·&nbsp; {{ booking.get_seat_class_display }}
+                                    &nbsp;·&nbsp; &#8377;{{ booking.total_price }}
+                                </div>
+                            </div>
+                            <span class="badge-status badge-{{ booking.status }}">{{ booking.status }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="bi bi-airplane"></i>
+                            <p style="font-size:0.9rem;">No bookings yet. Ready to fly?</p>
+                            <a href="{% url 'reservations:flight_list' %}" style="display:inline-flex;align-items:center;gap:6px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.25);color:#fcd34d;padding:0.45rem 1.1rem;border-radius:10px;font-size:0.82rem;font-weight:600;text-decoration:none;margin-top:0.5rem;transition:all 0.2s;">
+                                <i class="bi bi-search"></i> Find a Flight
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Profile Card -->
+            <div class="col-lg-5">
+                <div class="section-title">
+                    <i class="bi bi-person-circle" style="color:var(--primary-light)"></i>
+                    Your Profile
+                </div>
+                <div class="card-glass profile-card">
+                    <div class="profile-avatar">
+                        {{ user.first_name|slice:":1"|upper|default:user.username|slice:":1"|upper }}
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="profile-field-label">Full Name</span>
+                        <span class="profile-field-value">{{ user.get_full_name|default:"—" }}</span>
+                    </div>
+                    <div class="profile-field">
+                        <span class="profile-field-label">Username</span>
+                        <span class="profile-field-value">@{{ user.username }}</span>
+                    </div>
+                    <div class="profile-field">
+                        <span class="profile-field-label">Email</span>
+                        <span class="profile-field-value">{{ user.email }}</span>
+                    </div>
+                    <div class="profile-field">
+                        <span class="profile-field-label">Phone</span>
+                        <span class="profile-field-value {% if not user.phone_number %}empty{% endif %}">
+                            {{ user.phone_number|default:"Not provided" }}
+                        </span>
+                    </div>
+                    <div class="profile-field">
+                        <span class="profile-field-label">Nationality</span>
+                        <span class="profile-field-value {% if not user.nationality %}empty{% endif %}">
+                            {{ user.nationality|default:"Not provided" }}
+                        </span>
+                    </div>
+                    <div class="profile-field">
+                        <span class="profile-field-label">Passport Number</span>
+                        <span class="profile-field-value {% if not user.passport_number %}empty{% endif %}">
+                            {{ user.passport_number|default:"Not provided" }}
+                        </span>
+                    </div>
+                    <div class="profile-field">
+                        <span class="profile-field-label">Date of Birth</span>
+                        <span class="profile-field-value {% if not user.date_of_birth %}empty{% endif %}">
+                            {{ user.date_of_birth|date:"d F Y"|default:"Not provided" }}
+                        </span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'accounts:profile_update' %}" class="btn-edit-profile">
+                            <i class="bi bi-pencil-square"></i> Edit Profile
+                        </a>
+                        <a href="{% url 'accounts:password_change' %}" class="btn-edit-profile">
+                            <i class="bi bi-shield-lock"></i> Change Password
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

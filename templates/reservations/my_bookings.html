@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings — AirLine Reservation System{% endblock %}
+
+{% block extra_styles %}
+.bookings-page { padding: 2.5rem 0 4rem; }
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.page-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.page-title span {
+    background: linear-gradient(135deg, var(--primary-light), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.btn-book-new {
+    background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+    color: #1a1a1a;
+    border: none;
+    border-radius: 12px;
+    padding: 0.6rem 1.4rem;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px rgba(245,158,11,0.3);
+}
+
+.btn-book-new:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(245,158,11,0.45);
+    color: #000;
+}
+
+.booking-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+}
+
+.booking-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: 18px 0 0 18px;
+}
+
+.booking-card.status-confirmed::before { background: linear-gradient(180deg, #10b981, #6ee7b7); }
+.booking-card.status-cancelled::before { background: linear-gradient(180deg, #ef4444, #fca5a5); }
+.booking-card.status-pending::before   { background: linear-gradient(180deg, #f59e0b, #fcd34d); }
+
+.booking-card:hover {
+    background: rgba(79,133,246,0.06);
+    border-color: rgba(79,133,246,0.18);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+
+.booking-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.booking-ref {
+    font-family: monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--primary-light);
+    background: rgba(79,133,246,0.1);
+    border: 1px solid rgba(79,133,246,0.2);
+    padding: 0.22rem 0.7rem;
+    border-radius: 8px;
+    letter-spacing: 0.05em;
+}
+
+.booking-route {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.route-city { font-size: 1.4rem; font-weight: 900; letter-spacing: -0.04em; }
+.route-sub  { font-size: 0.74rem; color: rgba(255,255,255,0.4); margin-top: 0.1rem; }
+
+.route-arrow {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: rgba(255,255,255,0.25);
+}
+
+.route-arrow-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+}
+
+.booking-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.meta-chip {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 8px;
+    padding: 0.22rem 0.6rem;
+    font-size: 0.77rem;
+    color: rgba(255,255,255,0.6);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.booking-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 0.85rem;
+    margin-top: 0.25rem;
+}
+
+.booking-price { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+
+.badge-status {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 50px;
+    text-transform: capitalize;
+}
+
+.badge-confirmed { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.25); }
+.badge-cancelled  { background: rgba(239,68,68,0.12);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+.badge-pending    { background: rgba(245,158,11,0.12); color: #fcd34d; border: 1px solid rgba(245,158,11,0.2); }
+
+.btn-sm-view {
+    background: rgba(79,133,246,0.12);
+    border: 1px solid rgba(79,133,246,0.22);
+    color: var(--primary-light);
+    border-radius: 9px;
+    padding: 0.38rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.18s;
+}
+
+.btn-sm-view:hover {
+    background: rgba(79,133,246,0.22);
+    color: white;
+}
+
+.btn-sm-cancel {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.2);
+    color: #fca5a5;
+    border-radius: 9px;
+    padding: 0.38rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.18s;
+}
+
+.btn-sm-cancel:hover { background: rgba(239,68,68,0.2); }
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: rgba(255,255,255,0.3);
+}
+
+.empty-state-icon { font-size: 3.5rem; opacity: 0.35; display: block; margin-bottom: 1rem; }
+.empty-state h3 { font-size: 1.2rem; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 0.5rem; }
+.empty-state p  { font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+.stats-bar {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.stat-mini {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 0.7rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.stat-mini-val { font-size: 1.3rem; font-weight: 800; }
+.stat-mini-label { font-size: 0.75rem; color: rgba(255,255,255,0.42); }
+{% endblock %}
+
+{% block content %}
+<div class="bookings-page">
+  <div class="container">
+
+    <div class="page-header">
+      <h1 class="page-title">My <span>Bookings</span></h1>
+      <a href="{% url 'reservations:flight_list' %}" class="btn-book-new">
+        <i class="bi bi-plus-circle-fill"></i> Book a Flight
+      </a>
+    </div>
+
+    {% if bookings %}
+    <!-- Quick stats -->
+    <div class="stats-bar">
+      <div class="stat-mini">
+        <span style="font-size:1.2rem">🎫</span>
+        <div>
+          <div class="stat-mini-val">{{ bookings|length }}</div>
+          <div class="stat-mini-label">Total</div>
+        </div>
+      </div>
+      <div class="stat-mini">
+        <span style="font-size:1.2rem">✅</span>
+        <div>
+          <div class="stat-mini-val">{{ bookings|length }}</div>
+          <div class="stat-mini-label">All Bookings</div>
+        </div>
+      </div>
+    </div>
+
+    {% for booking in bookings %}
+    <div class="booking-card status-{{ booking.status }}">
+      <div class="booking-top">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="booking-ref">{{ booking.booking_reference }}</span>
+          <span class="meta-chip"><i class="bi bi-calendar3"></i>{{ booking.booking_date|date:"d M Y" }}</span>
+          <span class="meta-chip"><i class="bi bi-clock-history"></i>{{ booking.flight.duration_display }}</span>
+          <span class="meta-chip"><i class="bi bi-geo-alt"></i>{% if booking.flight.distance_km %}{{ booking.flight.distance_km }} km{% else %}N/A{% endif %}</span>
+        </div>
+        <span class="badge-status badge-{{ booking.status }}">{{ booking.get_status_display }}</span>
+      </div>
+
+      <div class="booking-route">
+        <div>
+          <div class="route-city">{{ booking.flight.origin }}</div>
+          <div class="route-sub"><span style="color:rgba(255,255,255,0.5)">Depart:</span> {{ booking.flight.departure_time|date:"d M Y, g:i A" }}</div>
+        </div>
+        <div class="route-arrow">
+          <div class="route-arrow-line"></div>
+          <i class="bi bi-airplane-fill" style="color:var(--accent);"></i>
+          <div class="route-arrow-line"></div>
+        </div>
+        <div style="text-align:right">
+          <div class="route-city">{{ booking.flight.destination }}</div>
+          <div class="route-sub"><span style="color:rgba(255,255,255,0.5)">Arrive:</span> {{ booking.flight.arrival_time|date:"d M Y, g:i A" }}</div>
+        </div>
+      </div>
+
+      <div class="booking-meta">
+        <div class="meta-chip"><i class="bi bi-credit-card"></i> {{ booking.flight.flight_number }}</div>
+        <div class="meta-chip"><i class="bi bi-chair"></i> {{ booking.get_seat_class_display }}</div>
+        <div class="meta-chip"><i class="bi bi-people-fill"></i> {{ booking.num_passengers }} pax</div>
+      </div>
+
+      <div class="booking-bottom">
+        <div class="booking-price">&#8377;{{ booking.total_price }}</div>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+          <a href="{% url 'reservations:booking_detail' booking.pk %}" class="btn-sm-view">
+            <i class="bi bi-eye-fill"></i> View
+          </a>
+          {% if booking.status == 'confirmed' %}
+          <form method="post" action="{% url 'reservations:booking_cancel' booking.pk %}" style="margin:0">
+            {% csrf_token %}
+            <button type="submit" class="btn-sm-cancel">
+              <i class="bi bi-x-circle"></i> Cancel
+            </button>
+          </form>
+          {% elif booking.status == 'cancelled' %}
+          <form method="post" action="{% url 'reservations:booking_delete' booking.pk %}" style="margin:0">
+            {% csrf_token %}
+            <button type="submit" class="btn-sm-cancel" style="color:#fcd34d; border-color:rgba(245,158,11,0.3); background:rgba(245,158,11,0.1)">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-state-icon">✈</span>
+      <h3>No bookings yet</h3>
+      <p>You haven't made any bookings. Start exploring available flights!</p>
+      <a href="{% url 'reservations:flight_list' %}" class="btn-book-new">
+        <i class="bi bi-airplane"></i> Browse Flights
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,392 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Confirmed — AirLine Reservation System{% endblock %}
+
+{% block extra_styles %}
+.confirm-page { padding: 3rem 0 4rem; }
+
+.confirm-hero {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.confirm-icon {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 0.75rem;
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+}
+
+.confirm-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #6ee7b7, var(--primary-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.4rem;
+}
+
+.confirm-sub { color: rgba(255,255,255,0.5); font-size: 0.95rem; }
+
+.ref-badge {
+    display: inline-block;
+    background: rgba(79,133,246,0.12);
+    border: 1px solid rgba(79,133,246,0.25);
+    border-radius: 12px;
+    padding: 0.55rem 1.4rem;
+    font-family: monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-light);
+    letter-spacing: 0.1em;
+    margin: 0.6rem 0;
+}
+
+.card-glass {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.card-header-custom {
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    padding: 1rem 1.5rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(255,255,255,0.5);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.card-body-custom { padding: 1.5rem; }
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    gap: 1rem;
+}
+
+.detail-row:last-child { border-bottom: none; }
+.detail-label { font-size: 0.78rem; font-weight: 600; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.04em; }
+.detail-value { font-size: 0.9rem; font-weight: 600; color: rgba(255,255,255,0.9); text-align: right; }
+
+.badge-status {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.28rem 0.7rem;
+    border-radius: 50px;
+    text-transform: capitalize;
+}
+
+.badge-confirmed { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.25); }
+.badge-cancelled  { background: rgba(239,68,68,0.12);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+.badge-pending    { background: rgba(245,158,11,0.12); color: #fcd34d; border: 1px solid rgba(245,158,11,0.2); }
+
+.flight-route-mini {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.city-mini { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.04em; }
+.city-mini-sub { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+
+.arrow-mini {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--accent);
+    font-size: 0.9rem;
+}
+
+.arrow-line-mini {
+    flex: 1;
+    height: 1px;
+    background: rgba(245,158,11,0.3);
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 12px;
+    padding: 0.65rem 1.4rem;
+    font-weight: 600;
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-primary-custom {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    box-shadow: 0 4px 14px rgba(26,86,219,0.35);
+}
+
+.btn-primary-custom:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(26,86,219,0.5);
+    color: white;
+}
+
+.btn-ghost {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.75);
+}
+
+.btn-ghost:hover {
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+
+.btn-danger-custom {
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.25);
+    color: #fca5a5;
+}
+
+.btn-danger-custom:hover {
+    background: rgba(239,68,68,0.2);
+    color: #fca5a5;
+}
+
+.total-price {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--accent);
+}
+{% endblock %}
+
+{% block content %}
+<div class="confirm-page">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+
+        <!-- Celebration Header -->
+        <div class="confirm-hero">
+          <span class="confirm-icon">🎉</span>
+          <div class="confirm-title">
+            {% if booking.status == 'confirmed' %}Booking Confirmed!{% elif booking.status == 'cancelled' %}Booking Cancelled{% else %}Booking Details{% endif %}
+          </div>
+          <div class="confirm-sub">Your booking reference is</div>
+          <div class="ref-badge">{{ booking.booking_reference }}</div>
+          <div style="margin-top:0.4rem; margin-bottom: 2rem;">
+            <span class="badge-status badge-{{ booking.status }}">{{ booking.get_status_display }}</span>
+          </div>
+
+          <!-- Top Action Buttons -->
+          <div class="d-flex justify-content-center gap-2 flex-wrap mb-4">
+            {% if booking.status == 'confirmed' %}
+            <form method="post" action="{% url 'reservations:booking_cancel' booking.pk %}" style="margin:0">
+              {% csrf_token %}
+              <button type="submit" class="btn-action btn-danger-custom">
+                <i class="bi bi-x-circle"></i> Cancel Booking
+              </button>
+            </form>
+            {% elif booking.status == 'cancelled' %}
+            <form method="post" action="{% url 'reservations:booking_delete' booking.pk %}" style="margin:0">
+              {% csrf_token %}
+              <button type="submit" class="btn-action" style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.25); color:#fcd34d">
+                <i class="bi bi-trash"></i> Delete Booking
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Flight Info -->
+        <div class="card-glass mb-3">
+          <div class="card-header-custom">
+            <i class="bi bi-airplane" style="color:var(--primary-light)"></i> Flight Information
+          </div>
+          <div class="card-body-custom">
+            <div class="flight-route-mini">
+              <div>
+                <div class="city-mini">{{ booking.flight.origin }}</div>
+                <div class="city-mini-sub">{{ booking.flight.departure_time|date:"d M Y, g:i A" }}</div>
+              </div>
+              <div class="arrow-mini">
+                <div class="arrow-line-mini"></div>
+                <i class="bi bi-airplane-fill"></i>
+                <div class="arrow-line-mini"></div>
+              </div>
+              <div style="text-align:right">
+                <div class="city-mini">{{ booking.flight.destination }}</div>
+                <div class="city-mini-sub">{{ booking.flight.arrival_time|date:"d M Y, g:i A" }}</div>
+              </div>
+            </div>
+
+            <div class="detail-row">
+              <span class="detail-label">Flight Number</span>
+              <span class="detail-value" style="font-family:monospace;color:var(--primary-light)">{{ booking.flight.flight_number }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Airline</span>
+              <span class="detail-value">{{ booking.flight.airline }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Departure Time</span>
+              <span class="detail-value" style="color:var(--accent);font-weight:700;">
+                {{ booking.flight.departure_time|date:"d M Y" }} &nbsp;·&nbsp; {{ booking.flight.departure_time|time:"g:i A" }}
+              </span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Arrival Time</span>
+              <span class="detail-value" style="color:var(--primary-light);font-weight:700;">
+                {{ booking.flight.arrival_time|date:"d M Y" }} &nbsp;·&nbsp; {{ booking.flight.arrival_time|time:"g:i A" }}
+              </span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Flight Duration</span>
+              <span class="detail-value">{{ booking.flight.duration_display }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Distance</span>
+              <span class="detail-value">{% if booking.flight.distance_km %}{{ booking.flight.distance_km }} km{% else %}N/A{% endif %}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Booking Details -->
+        <div class="card-glass mb-3">
+          <div class="card-header-custom">
+            <i class="bi bi-ticket-perforated" style="color:var(--primary-light)"></i> Booking Details
+          </div>
+          <div class="card-body-custom">
+            {% for passenger in booking.passengers.all %}
+            <div class="detail-row">
+              <span class="detail-label">Passenger {{ forloop.counter }}</span>
+              <span class="detail-value">{{ passenger.first_name }} {{ passenger.last_name }}{% if passenger.passport_number %} <br><small style="color:var(--primary-light);font-family:monospace">Passport: {{ passenger.passport_number }}</small>{% endif %}</span>
+            </div>
+            {% empty %}
+            <div class="detail-row">
+              <span class="detail-label">Primary Account</span>
+              <span class="detail-value">{{ booking.user.get_full_name|default:booking.user.username }}</span>
+            </div>
+            {% endfor %}
+            <div class="detail-row">
+              <span class="detail-label">Cabin Class</span>
+              <span class="detail-value">{{ booking.get_seat_class_display }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Total Passengers</span>
+              <span class="detail-value">{{ booking.num_passengers }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Booked On</span>
+              <span class="detail-value">{{ booking.booking_date|date:"d M Y, g:i A" }}</span>
+            </div>
+            {% if booking.special_requests %}
+            <div class="detail-row">
+              <span class="detail-label">Special Requests</span>
+              <span class="detail-value">{{ booking.special_requests }}</span>
+            </div>
+            {% endif %}
+            <div class="detail-row" style="padding-top:1rem;margin-top:0.25rem;border-top:1px solid rgba(255,255,255,0.08)">
+              <span class="detail-label" style="font-size:0.85rem">Total Paid</span>
+              <span class="total-price">&#8377;{{ booking.total_price }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rate Your Flight Card -->
+        {% if booking.status == 'confirmed' %}
+        <div class="card-glass mb-3">
+          <div class="card-header-custom" style="{% if not user_review %}background:rgba(245,158,11,0.08); border-bottom:1px solid rgba(245,158,11,0.2);{% endif %}">
+            {% if user_review %}
+              <i class="bi bi-star-fill" style="color:#fcd34d"></i> Your Rating
+            {% else %}
+              <i class="bi bi-star-fill" style="color:var(--accent)"></i> Rate Your Flight
+            {% endif %}
+          </div>
+          <div class="card-body-custom">
+            {% if user_review %}
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span style="font-size:1.4rem; color:#fcd34d">
+                  {% for i in "12345"|make_list %}
+                    {% if forloop.counter <= user_review.rating %}
+                      <i class="bi bi-star-fill"></i>
+                    {% else %}
+                      <i class="bi bi-star"></i>
+                    {% endif %}
+                  {% endfor %}
+                </span>
+                <span style="color:rgba(255,255,255,0.5); font-size:0.85rem">({{ user_review.rating }}/5)</span>
+              </div>
+              {% if user_review.comment %}
+              <p style="margin:0; font-size:0.9rem; color:rgba(255,255,255,0.85); background:rgba(255,255,255,0.05); padding:1rem; border-radius:12px;">
+                "{{ user_review.comment }}"
+              </p>
+              {% endif %}
+            {% else %}
+              <form method="post" action="{% url 'reservations:submit_review' booking.flight.id %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                  <label class="detail-label d-block mb-2">Rating (1 to 5)</label>
+                  {{ review_form.rating }}
+                </div>
+                <div class="mb-3">
+                  <label class="detail-label d-block mb-2">Comment</label>
+                  {{ review_form.comment }}
+                </div>
+                <button type="submit" class="btn-action" style="background:linear-gradient(135deg, rgba(245,158,11,0.8), rgba(245,158,11,1)); color:#1a1a1a; box-shadow:0 4px 14px rgba(245,158,11,0.3);">
+                  <i class="bi bi-send-fill"></i> Submit Review
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="d-flex flex-wrap gap-2 justify-content-between">
+          <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'reservations:my_bookings' %}" class="btn-action btn-ghost">
+              <i class="bi bi-list-ul"></i> My Bookings
+            </a>
+            <a href="{% url 'reservations:flight_list' %}" class="btn-action btn-primary-custom">
+              <i class="bi bi-airplane"></i> Book Another Flight
+            </a>
+          </div>
+          {% if booking.status == 'confirmed' %}
+          <form method="post" action="{% url 'reservations:booking_cancel' booking.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-action btn-danger-custom">
+              <i class="bi bi-x-circle"></i> Cancel Booking
+            </button>
+          </form>
+          {% elif booking.status == 'cancelled' %}
+          <form method="post" action="{% url 'reservations:booking_delete' booking.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-action" style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.25); color:#fcd34d">
+              <i class="bi bi-trash"></i> Delete Booking
+            </button>
+          </form>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

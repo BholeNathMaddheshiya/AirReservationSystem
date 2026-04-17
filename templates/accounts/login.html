@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In — AirLine Reservation System{% endblock %}
+
+{% block extra_styles %}
+.auth-page {
+    min-height: calc(100vh - 130px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: radial-gradient(ellipse at 60% 40%, rgba(26,86,219,0.15) 0%, transparent 60%),
+                var(--dark-bg);
+}
+
+.auth-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 22px;
+    padding: 3rem 2.5rem;
+    width: 100%;
+    max-width: 440px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.03);
+}
+
+.auth-icon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    margin: 0 auto 1.2rem;
+    box-shadow: 0 0 30px rgba(26,86,219,0.4);
+}
+
+.auth-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.3rem;
+}
+
+.auth-subtitle {
+    color: rgba(255,255,255,0.5);
+    font-size: 0.88rem;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.form-label-custom {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 0.35rem;
+    letter-spacing: 0.03em;
+    display: block;
+}
+
+.form-control {
+    background: rgba(255,255,255,0.06) !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    border-radius: 10px !important;
+    color: white !important;
+    padding: 0.7rem 1rem !important;
+    font-size: 0.9rem !important;
+    transition: all 0.2s ease !important;
+    width: 100%;
+}
+
+.form-control:focus {
+    background: rgba(255,255,255,0.09) !important;
+    border-color: rgba(79,133,246,0.55) !important;
+    box-shadow: 0 0 0 3px rgba(26,86,219,0.12) !important;
+    color: white !important;
+    outline: none !important;
+}
+
+.form-control::placeholder { color: rgba(255,255,255,0.25) !important; }
+
+.form-control.is-invalid {
+    border-color: rgba(239,68,68,0.7) !important;
+}
+
+.invalid-feedback {
+    font-size: 0.78rem;
+    color: #fc8181;
+    margin-top: 0.3rem;
+    display: block;
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    width: 100%;
+    transition: all 0.25s ease;
+    box-shadow: 0 6px 20px rgba(26,86,219,0.4);
+    cursor: pointer;
+    margin-top: 1rem;
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(26,86,219,0.55);
+}
+
+.divider-or {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+    color: rgba(255,255,255,0.3);
+    font-size: 0.78rem;
+}
+
+.divider-or::before, .divider-or::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+}
+
+.auth-footer-link {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.5);
+}
+
+.auth-footer-link a {
+    color: var(--primary-light);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-footer-link a:hover { text-decoration: underline; }
+
+.error-alert {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    color: #fc8181;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1rem;
+}
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-icon" style="text-align:center;">✈</div>
+        <h1 class="auth-title">Welcome Back</h1>
+        <p class="auth-subtitle">Sign in to access your reservations</p>
+
+        {% if form.errors %}
+        <div class="error-alert">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>Invalid credentials. Please check your username and password.</span>
+        </div>
+        {% endif %}
+
+        <form method="post" id="loginForm">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label-custom" for="id_username">
+                    <i class="bi bi-person me-1"></i>Username
+                </label>
+                {{ form.username }}
+            </div>
+
+            <div class="mb-1">
+                <label class="form-label-custom" for="id_password">
+                    <i class="bi bi-lock me-1"></i>Password
+                </label>
+                {{ form.password }}
+            </div>
+
+            <button type="submit" class="btn-submit" id="loginBtn">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+            </button>
+        </form>
+
+        <div class="divider-or">or</div>
+
+        <div class="auth-footer-link">
+            Don't have an account? <a href="{% url 'accounts:register' %}">Create one free</a>
+        </div>
+    </div>
+</div>
+{% block extra_scripts %}
+<script>
+    document.getElementById('loginForm').addEventListener('submit', function() {
+        const btn = document.getElementById('loginBtn');
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...';
+        btn.disabled = true;
+    });
+</script>
+{% endblock %}
+{% endblock %}

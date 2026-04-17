@@ -1,0 +1,456 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Flight {{ flight.flight_number }} — AirLine Reservation System{% endblock %}
+
+{% block extra_styles %}
+.book-page { padding: 2.5rem 0 4rem; }
+
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.page-header h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.page-header h1 span {
+    background: linear-gradient(135deg, var(--primary-light), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.card-glass {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.card-header-custom {
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    padding: 1rem 1.5rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(255,255,255,0.5);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.card-body-custom { padding: 1.5rem; }
+
+/* Flight Summary */
+.flight-route-display {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.city-block { flex: 1; }
+.city-name { font-size: 2rem; font-weight: 900; letter-spacing: -0.04em; }
+.city-sub  { font-size: 0.78rem; color: rgba(255,255,255,0.45); margin-top: 0.15rem; }
+
+.arrow-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0 0.5rem;
+}
+
+.arrow-line {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(79,133,246,0.3), rgba(245,158,11,0.3));
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.info-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+}
+
+.info-label { font-size: 0.72rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.2rem; }
+.info-value { font-size: 0.92rem; font-weight: 600; color: rgba(255,255,255,0.9); }
+
+/* Form Styles */
+.form-group-custom { margin-bottom: 1.25rem; }
+
+.form-label-custom {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.55);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.4rem;
+    display: block;
+}
+
+.form-control-custom {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #e8eaf0;
+    border-radius: 12px;
+    padding: 0.7rem 1rem;
+    font-size: 0.9rem;
+    width: 100%;
+    outline: none;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+    resize: none;
+    appearance: none;
+}
+
+.form-control-custom:focus {
+    border-color: rgba(79,133,246,0.5);
+    background: rgba(79,133,246,0.08);
+    box-shadow: 0 0 0 3px rgba(79,133,246,0.12);
+    color: #fff;
+}
+
+.form-control-custom option { background: #0f1c35; }
+
+/* Price Preview */
+.price-box {
+    background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(245,158,11,0.06));
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 0.5rem;
+}
+
+.price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 0.4rem;
+}
+
+.price-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(245,158,11,0.2);
+    padding-top: 0.75rem;
+    margin-top: 0.5rem;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--accent);
+}
+
+.price-total span:first-child { font-size: 0.85rem; font-weight: 600; color: rgba(255,255,255,0.6); }
+
+/* CTA */
+.btn-confirm {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 0.85rem 2rem;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 6px 20px rgba(26,86,219,0.4);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 1.25rem;
+}
+
+.btn-confirm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(26,86,219,0.55);
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    transition: color 0.2s;
+}
+
+.back-link:hover { color: var(--primary-light); }
+
+.seat-class-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.seat-class-card {
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    position: relative;
+}
+
+.seat-class-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.seat-class-card:hover { border-color: rgba(79,133,246,0.35); }
+.seat-class-card.selected { border-color: var(--primary-light); background: rgba(79,133,246,0.1); }
+.seat-class-card .class-icon { font-size: 1.5rem; margin-bottom: 0.4rem; }
+.seat-class-card .class-name { font-size: 0.82rem; font-weight: 700; color: rgba(255,255,255,0.85); }
+.seat-class-card .class-mult { font-size: 0.72rem; color: rgba(255,255,255,0.4); margin-top: 0.15rem; }
+{% endblock %}
+
+{% block content %}
+<div class="book-page">
+  <div class="container">
+
+    <a href="{% url 'reservations:flight_list' %}" class="back-link">
+      <i class="bi bi-arrow-left"></i> Back to Flights
+    </a>
+
+    <div class="page-header">
+      <h1>Book Your <span>Flight</span></h1>
+      <p style="color:rgba(255,255,255,0.5);font-size:0.9rem;margin-top:0.3rem;">Review your flight details and complete your booking below.</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Left: Flight Summary -->
+      <div class="col-lg-5">
+        <div class="card-glass">
+          <div class="card-header-custom">
+            <i class="bi bi-airplane" style="color:var(--primary-light)"></i> Flight Details
+          </div>
+          <div class="card-body-custom">
+            <div class="flight-route-display">
+              <div class="city-block">
+                <div class="city-name">{{ flight.origin }}</div>
+                <div class="city-sub"><span style="color:rgba(255,255,255,0.6)">Depart:</span> {{ flight.departure_time|date:"d M Y" }}</div>
+                <div class="city-sub" style="font-size:0.85rem;font-weight:600;color:var(--accent)">{{ flight.departure_time|time:"g:i A" }}</div>
+              </div>
+              <div class="arrow-block">
+                <div class="arrow-line"></div>
+                <i class="bi bi-airplane" style="color:var(--accent);font-size:1.1rem;"></i>
+                <div class="arrow-line"></div>
+              </div>
+              <div class="city-block" style="text-align:right">
+                <div class="city-name">{{ flight.destination }}</div>
+                <div class="city-sub"><span style="color:rgba(255,255,255,0.6)">Arrive:</span> {{ flight.arrival_time|date:"d M Y" }}</div>
+                <div class="city-sub" style="font-size:0.85rem;font-weight:600;color:var(--accent)">{{ flight.arrival_time|time:"g:i A" }}</div>
+              </div>
+            </div>
+
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">Flight No.</div>
+                <div class="info-value" style="font-family:monospace;color:var(--primary-light)">{{ flight.flight_number }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Airline</div>
+                <div class="info-value">{{ flight.airline }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Duration</div>
+                <div class="info-value">{{ flight.duration_display }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Distance</div>
+                <div class="info-value">{% if flight.distance_km %}{{ flight.distance_km }} km{% else %}N/A{% endif %}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Available Seats</div>
+                <div class="info-value">{{ flight.seats_available }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Base Price</div>
+                <div class="info-value" style="color:var(--accent)">&#8377;{{ flight.price }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Booking Form -->
+      <div class="col-lg-7">
+        <div class="card-glass">
+          <div class="card-header-custom">
+            <i class="bi bi-ticket-perforated" style="color:var(--primary-light)"></i> Booking Details
+          </div>
+          <div class="card-body-custom">
+            <form method="post" id="bookingForm">
+              {% csrf_token %}
+
+              <!-- Seat Class Cards -->
+              <div class="form-group-custom">
+                <label class="form-label-custom">Cabin Class</label>
+                <div class="seat-class-cards" id="seatClassCards">
+                  <div class="seat-class-card" data-class="economy" data-mult="1.0" onclick="selectClass(this)">
+                    <input type="radio" name="seat_class" value="economy" checked>
+                    <div class="class-icon">💺</div>
+                    <div class="class-name">Economy</div>
+                    <div class="class-mult">Base price</div>
+                  </div>
+                  <div class="seat-class-card" data-class="business" data-mult="1.8" onclick="selectClass(this)">
+                    <input type="radio" name="seat_class" value="business">
+                    <div class="class-icon">🛋️</div>
+                    <div class="class-name">Business</div>
+                    <div class="class-mult">× 1.8</div>
+                  </div>
+                  <div class="seat-class-card" data-class="first" data-mult="2.8" onclick="selectClass(this)">
+                    <input type="radio" name="seat_class" value="first">
+                    <div class="class-icon">⭐</div>
+                    <div class="class-name">First Class</div>
+                    <div class="class-mult">× 2.8</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Passengers -->
+              <div class="form-group-custom">
+                <label class="form-label-custom" for="id_num_passengers">Number of Passengers</label>
+                <input type="number" name="num_passengers" id="id_num_passengers"
+                       class="form-control-custom" min="1" max="{{ flight.seats_available }}"
+                       value="1" oninput="updatePrice(); renderPassengerFields();">
+              </div>
+
+              <!-- Passenger Details Container -->
+              <div id="passenger-details-container"></div>
+
+
+              <!-- Special Requests -->
+              <div class="form-group-custom">
+                <label class="form-label-custom" for="id_special_requests">Special Requests <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+                <textarea name="special_requests" id="id_special_requests" rows="3"
+                          class="form-control-custom"
+                          placeholder="e.g. wheelchair assistance, vegetarian meal…"></textarea>
+              </div>
+
+              <!-- Price Preview -->
+              <div class="price-box">
+                <div class="price-row">
+                  <span>Base price per person</span>
+                  <span>&#8377;{{ flight.price }}</span>
+                </div>
+                <div class="price-row">
+                  <span>Cabin multiplier</span>
+                  <span id="previewMult">× 1.0</span>
+                </div>
+                <div class="price-row">
+                  <span>Passengers</span>
+                  <span id="previewPax">× 1</span>
+                </div>
+                <div class="price-total">
+                  <span>Total</span>
+                  <span id="previewTotal">&#8377;{{ flight.price }}</span>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-confirm" id="confirmBtn">
+                <i class="bi bi-check-circle-fill"></i>
+                Confirm Booking
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const basePrice = {{ base_price }};
+  let currentMult = 1.0;
+  const isInternational = {{ flight.is_international|yesno:"true,false" }};
+  const prefillFirstName = "{{ request.user.first_name|default:''|escapejs }}";
+  const prefillLastName = "{{ request.user.last_name|default:''|escapejs }}";
+  const prefillPassport = "{{ request.user.passport_number|default:''|escapejs }}";
+
+  function renderPassengerFields() {
+    const pax = parseInt(document.getElementById('id_num_passengers').value) || 1;
+    const container = document.getElementById('passenger-details-container');
+    container.innerHTML = '';
+
+    for(let i = 1; i <= pax; i++) {
+      let isFirst = (i === 1);
+      
+      let html = `
+        <div style="border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding: 1rem; margin-bottom: 1.25rem; background: rgba(255,255,255,0.02)">
+          <div style="font-size:0.85rem; font-weight:700; color:var(--primary-light); margin-bottom: 0.75rem;">Passenger ${i}</div>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label-custom">First Name</label>
+              <input type="text" name="first_name_${i}" class="form-control-custom" required value="${isFirst ? prefillFirstName : ''}" placeholder="First Name">
+            </div>
+            <div class="col-6">
+              <label class="form-label-custom">Last Name</label>
+              <input type="text" name="last_name_${i}" class="form-control-custom" required value="${isFirst ? prefillLastName : ''}" placeholder="Last Name">
+            </div>
+          </div>
+      `;
+      
+      if(isInternational) {
+        html += `
+          <div class="row g-2 mt-2">
+            <div class="col-12">
+              <label class="form-label-custom">Passport ID <span style="font-weight:400;color:#fcd34d;text-transform:none;letter-spacing:0">(required)</span></label>
+              <input type="text" name="passport_number_${i}" class="form-control-custom" required value="${isFirst ? prefillPassport : ''}" placeholder="Enter Passport number">
+            </div>
+          </div>
+        `;
+      }
+      
+      html += `</div>`;
+      container.innerHTML += html;
+    }
+  }
+
+  function selectClass(card) {
+    document.querySelectorAll('.seat-class-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    card.querySelector('input[type="radio"]').checked = true;
+    currentMult = parseFloat(card.dataset.mult);
+    document.getElementById('previewMult').textContent = '× ' + currentMult.toFixed(1);
+    updatePrice();
+  }
+
+  function updatePrice() {
+    const pax = parseInt(document.getElementById('id_num_passengers').value) || 1;
+    const total = (basePrice * currentMult * pax).toFixed(2);
+    document.getElementById('previewPax').textContent = '× ' + pax;
+    document.getElementById('previewTotal').textContent = '\u20B9' + total;
+  }
+
+  // Initialize with economy selected
+  document.querySelector('.seat-class-card[data-class="economy"]').classList.add('selected');
+  updatePrice();
+  renderPassengerFields();
+</script>
+{% endblock %}
